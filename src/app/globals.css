@@ -1,11 +1,252 @@
 @import "tailwindcss";
 
+/*
+ * The airfield. Tarmac is where drones stand, sky is where they fly, white is
+ * paint on the ground. Orange is the windsock, and it only marks what you can press.
+ * Status colours follow airfield signs: white on red means do not enter,
+ * black on yellow means take care. Blue is clear sky.
+ */
 @theme {
-  --color-brand-charcoal: #1C1C1C;
-  --color-brand-orange: #ff7b00;
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-tarmac: #2c3035;
+  --color-deep: #1b1e21;
+  --color-seam: #4d545c;
+  --color-chalk: #d3d8dc;
+  --color-ink: #1b1e21;
+  --color-soft: #4c545c;
+  --color-line: #c5cbd0;
+  --color-concrete: #edf0f2;
+  --color-sky: #93d5f7;
+  --color-haze: #dcf1fc;
+  --color-sock: #ff6a1c;
+  --color-sock-deep: #ff8947;
+  --color-ready: #0b55bd;
+  --color-soon: #ffd426;
+  --color-grounded: #cc1430;
+  --font-sans: var(--font-b612), sans-serif;
+  --font-head: var(--font-saira), sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: clamp(1.75rem, 1.6rem + 0.5vw, 2.125rem);
+  --text-xl--line-height: 1.1;
+  --text-2xl: clamp(2.25rem, 1.8rem + 1.4vw, 3.25rem);
+  --text-2xl--line-height: 1.04;
+  --text-3xl: clamp(3.25rem, 2.3rem + 3.9vw, 6.75rem);
+  --text-3xl--line-height: 0.98;
+  --text-4xl: clamp(4.25rem, 2rem + 8.4vw, 11.5rem);
+  --text-4xl--line-height: 0.92;
 }
 
-body {
-  background-color: var(--color-brand-charcoal);
-  color: white;
+@layer base {
+  html {
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-soft) var(--color-concrete);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-sock);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ready);
+    outline-offset: 3px;
+  }
+  .on-tarmac :focus-visible {
+    outline-color: var(--color-white);
+  }
+  button,
+  summary,
+  label {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  /* Page gutters: 16px on a phone, 40px on a wide screen. */
+  .gutter {
+    padding-inline: clamp(1rem, 2.2vw, 2.5rem);
+  }
+  .on-tarmac {
+    @apply bg-tarmac text-white;
+  }
+  .btn {
+    @apply inline-flex min-h-13 items-center justify-center gap-2 rounded-sm bg-sock px-6 py-3 text-center text-base font-bold text-ink transition-colors duration-150 hover:bg-sock-deep disabled:cursor-wait disabled:bg-line;
+  }
+  .btn-plain {
+    @apply inline-flex min-h-13 items-center justify-center gap-2 rounded-sm border-2 border-current px-5 py-2.5 text-center text-base font-bold transition-colors duration-150 hover:bg-ink hover:text-white disabled:cursor-wait disabled:opacity-60;
+  }
+  .on-tarmac .btn-plain {
+    @apply hover:bg-white hover:text-ink;
+  }
+  .btn-stop {
+    @apply inline-flex min-h-13 items-center justify-center gap-2 rounded-sm bg-grounded px-6 py-3 text-center text-base font-bold text-white transition-colors duration-150 hover:bg-[#a30d24] disabled:cursor-wait;
+  }
+  .link {
+    @apply font-bold underline decoration-sock decoration-3 underline-offset-4 hover:bg-sock hover:text-ink;
+  }
+  .input {
+    @apply min-h-14 w-full rounded-sm border-2 border-ink bg-white px-3.5 py-2.5 text-lg text-ink caret-ink aria-invalid:border-grounded aria-invalid:bg-[#fdeef0];
+  }
+
+  /* ---- Motion: props spin, drones lift and land, paint is laid down ---- */
+  .prop-once {
+    animation: spin 2.6s cubic-bezier(0.1, 0.6, 0.2, 1) both;
+    animation-iteration-count: 1;
+    --turns: 9turn;
+  }
+  .prop-on {
+    --turns: 1turn;
+    animation: spin 0.22s linear infinite;
+  }
+  .stand:hover .prop-once,
+  .stand:focus-within .prop-once {
+    --turns: 1turn;
+    animation: spin-again 0.3s linear infinite;
+  }
+  .hover-drift {
+    animation: drift 4.5s ease-in-out infinite;
+  }
+  /* Leaving the ground: the drone grows as the pad falls away below it. */
+  .climb {
+    animation:
+      climb 1.8s cubic-bezier(0.45, 0, 0.2, 1) both,
+      drift 4.5s 1.8s ease-in-out infinite;
+  }
+  .recede {
+    scale: 0.34;
+    opacity: 0.55;
+    animation: recede 1.8s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+  .hop {
+    animation: hop 1.5s cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+  .hop-shadow {
+    animation: hop-shadow 1.5s cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+  .touch-down {
+    animation: touch-down 1.4s var(--ease-out) both;
+  }
+  .paint {
+    stroke-dasharray: 1;
+    animation: paint 0.45s var(--ease-out) both;
+  }
+  .paint-late {
+    animation-delay: 0.2s;
+  }
+  .sign-in {
+    animation: sign-in 0.4s var(--ease-out) both;
+  }
+  .sock-1,
+  .sock-2,
+  .sock-3,
+  .sock-4 {
+    animation: sock 2.8s ease-in-out infinite alternate;
+  }
+  .sock-2 {
+    animation-delay: -0.5s;
+  }
+  .sock-3 {
+    animation-delay: -1s;
+  }
+  .sock-4 {
+    animation-delay: -1.5s;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: var(--turns);
+  }
+}
+@keyframes spin-again {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes drift {
+  50% {
+    translate: 6px -14px;
+    rotate: 2deg;
+  }
+}
+@keyframes climb {
+  from {
+    scale: 0.62;
+  }
+}
+@keyframes recede {
+  from {
+    scale: 0.8;
+    opacity: 1;
+  }
+}
+@keyframes hop {
+  45% {
+    translate: 0 -46px;
+    scale: 1.17;
+    rotate: 7deg;
+  }
+}
+@keyframes hop-shadow {
+  45% {
+    translate: 46px 80px;
+    opacity: 0.4;
+  }
+}
+@keyframes touch-down {
+  from {
+    translate: 0 -260px;
+    scale: 1.35;
+  }
+}
+@keyframes paint {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes sign-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes sock {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
