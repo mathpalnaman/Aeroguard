@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { logOutAction, removePersonAction, renewInviteAction } from "@/app/actions";
 import { Confirm } from "@/components/confirm";
+import { Windsock } from "@/components/drone";
 import { CopyLink } from "@/components/copy-link";
 import { Form, Submit } from "@/components/form";
 import { getTeam } from "@/lib/accounts";
@@ -54,8 +55,8 @@ export default async function Team() {
         </ul>
       </div>
 
-      <div className="gutter flex flex-col gap-10 bg-sky py-8 md:py-10">
-        <section>
+      <div className="gutter relative flex flex-col items-start gap-8 overflow-hidden bg-sky pt-8 pb-10 md:pt-10">
+        <section className="w-full">
           <h2 className="text-2xl">Invite a pilot</h2>
         {user.isDemo ? (
           <p className="mt-2">You can invite people once you have your own logbook. This sample team is only for you.</p>
@@ -71,9 +72,10 @@ export default async function Team() {
           </>
         )}
         </section>
-        <form action={logOutAction} className="mt-auto">
-          <button className="btn-plain w-full">Log out</button>
+        <form action={logOutAction} >
+          <button className="btn-plain">Log out</button>
         </form>
+        <Windsock className="mt-auto -mb-10 hidden w-3/5 max-w-md self-end text-tarmac lg:block" />
       </div>
     </div>
   );

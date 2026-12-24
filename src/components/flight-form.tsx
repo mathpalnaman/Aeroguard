@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { checkGear, checkRule, formatUsage, mostUrgent } from "@/lib/status";
 import type { Flight, Gear } from "@/lib/store";
-import { Pad } from "./drone";
+import { Clouds, Pad } from "./drone";
 import { Field, Form, Notes, Select, Submit, type Action } from "./form";
 import { Sign } from "./status-tag";
 
@@ -79,15 +79,16 @@ export function FlightForm({ flight, drone, battery, people, today, action, labe
         <div className="mt-6">{children}</div>
       </div>
 
-      <div className={`gutter order-first grid content-center items-center gap-x-10 gap-y-6 overflow-hidden py-6 lg:order-none lg:py-10 2xl:grid-cols-[1.35fr_1fr] ${flying ? "bg-sky" : "on-tarmac"}`}>
+      <div className={`gutter relative order-first grid content-center items-center gap-x-10 gap-y-6 overflow-hidden py-6 lg:order-none lg:py-10 2xl:grid-cols-[1.35fr_1fr] ${flying ? "bg-sky" : "on-tarmac"}`}>
+        {flying && <Clouds />}
         <Pad
           state={state}
           used={next && next.used / next.rule.every}
           spin={flying ? "on" : "off"}
           move={flying ? "climb" : undefined}
-          className="mx-auto w-full max-w-44 lg:max-w-[min(40rem,60dvh)]"
+          className="relative mx-auto w-full max-w-44 lg:max-w-[min(40rem,60dvh)]"
         />
-        <div className="hidden gap-6 sm:grid sm:grid-cols-2 2xl:grid-cols-1">
+        <div className="relative hidden gap-6 sm:grid sm:grid-cols-2 2xl:grid-cols-1">
           <p className="text-lg sm:col-span-2 2xl:col-span-1">{minutes ? `After these ${minutes} minutes` : "Type the minutes to see what is left after this flight."}</p>
           <After item={drone} usage={usage} today={today} />
           <After item={battery} usage={battery.usage + (flying ? 1 : 0)} today={today} />

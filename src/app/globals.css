@@ -29,11 +29,11 @@
   --font-head: var(--font-saira), sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --text-sm: 0.9375rem;
+  --text-sm: clamp(0.9375rem, 0.85rem + 0.15vw, 1.0625rem);
   --text-sm--line-height: 1.5;
-  --text-base: 1.0625rem;
+  --text-base: clamp(1.0625rem, 0.95rem + 0.2vw, 1.25rem);
   --text-base--line-height: 1.55;
-  --text-lg: 1.25rem;
+  --text-lg: clamp(1.1875rem, 1.08rem + 0.3vw, 1.5rem);
   --text-lg--line-height: 1.45;
   --text-xl: clamp(1.75rem, 1.6rem + 0.5vw, 2.125rem);
   --text-xl--line-height: 1.1;
@@ -51,7 +51,12 @@
     color: var(--color-ink);
     font-variant-numeric: tabular-nums lining-nums;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 9rem; /* a new page opens with its header in view */
     scrollbar-color: var(--color-soft) var(--color-concrete);
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
   }
   h1,
   h2,
@@ -132,13 +137,18 @@
   }
   /* Leaving the ground: the drone grows as the pad falls away below it. */
   .climb {
+    scale: 1.42;
     animation:
       climb 1.8s cubic-bezier(0.45, 0, 0.2, 1) both,
       drift 4.5s 1.8s ease-in-out infinite;
   }
+  .cloud {
+    animation: cloud 14s linear infinite;
+  }
   .recede {
-    scale: 0.34;
-    opacity: 0.55;
+    translate: -190px 230px;
+    scale: 0.2;
+    opacity: 0;
     animation: recede 1.8s cubic-bezier(0.45, 0, 0.2, 1) both;
   }
   .hop {
@@ -198,8 +208,17 @@
     scale: 0.62;
   }
 }
+@keyframes cloud {
+  from {
+    translate: 0 -45dvh;
+  }
+  to {
+    translate: 0 110dvh;
+  }
+}
 @keyframes recede {
   from {
+    translate: 0 0;
     scale: 0.8;
     opacity: 1;
   }

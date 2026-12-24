@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { startFlightAction } from "@/app/actions";
 import { CHECKS } from "@/lib/preflight";
 import { mostUrgent } from "@/lib/status";
@@ -60,7 +60,7 @@ function PreflightPad({ answers, name, used }: { answers: Answers; name?: string
   const bad = Object.values(answers).includes("bad");
   const allOk = done === CHECKS.length && !bad;
   return (
-    <div className="flex h-full items-center gap-4 lg:flex-col lg:justify-center lg:gap-8">
+    <div className="relative flex h-full items-center gap-4 overflow-hidden p-4 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:justify-center lg:gap-8 lg:p-10">
       <div className="h-full min-h-0 w-1/2 lg:h-auto lg:w-full lg:max-w-[min(36rem,58dvh)]">
         <Pad
           state="ready"
@@ -94,7 +94,7 @@ export function PreflightDemo() {
   const [answers, setAnswers] = useState<Answers>({ props: "ok", motors: "ok", frame: "ok" });
   return (
     <section className="grid lg:grid-cols-2">
-      <div className="on-tarmac sticky top-0 z-1 h-52 overflow-hidden p-4 lg:relative lg:h-auto lg:p-10">
+      <div className="on-tarmac sticky top-0 z-1 h-48 lg:static lg:h-auto">
         <PreflightPad answers={answers} name="Kestrel" />
       </div>
       <div className="gutter py-10 lg:py-20">
@@ -143,7 +143,7 @@ function Pick({ legend, name, gear, value, onPick }: { legend: string; name: str
   );
 }
 
-export function PreflightForm({ drones, batteries, droneId, today }: { drones: Gear[]; batteries: Gear[]; droneId?: string; today: string }) {
+export function PreflightForm({ drones, batteries, droneId, today, children }: { drones: Gear[]; batteries: Gear[]; droneId?: string; today: string; children: ReactNode }) {
   // Picks for the pilot only when there is nothing to choose, so a flight never lands on the wrong drone.
   const only = (gear: Gear[]) => {
     const fit = gear.filter((g) => g.status.state !== "grounded");
@@ -165,18 +165,19 @@ export function PreflightForm({ drones, batteries, droneId, today }: { drones: G
   return (
     <Form
       action={startFlightAction}
-      className="grid flex-1 lg:grid-cols-[1fr_minmax(0,42%)] lg:grid-rows-[auto_1fr] 2xl:grid-cols-[minmax(0,26%)_1fr_minmax(0,38%)] 2xl:grid-rows-1"
+      className="grid flex-1 lg:grid-cols-[1fr_minmax(0,42%)] lg:grid-rows-[auto_auto_1fr] 2xl:grid-cols-[minmax(0,27%)_1fr_minmax(0,36%)] 2xl:grid-rows-[auto_1fr]"
     >
-      <div className="gutter grid content-start gap-8 pb-10 sm:grid-cols-2 2xl:grid-cols-1 2xl:pt-4">
+      {children}
+      <div className="gutter grid content-start gap-8 pb-10 sm:grid-cols-2 2xl:col-start-1 2xl:row-start-2 2xl:grid-cols-1 2xl:pt-4">
         <Pick legend="Which drone?" name="droneId" gear={drones} value={pickedDrone} onPick={setDrone} />
         <Pick legend="Which battery?" name="batteryId" gear={batteries} value={pickedBattery} onPick={setBattery} />
       </div>
 
-      <div className="on-tarmac sticky top-0 z-1 h-48 overflow-hidden p-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-dvh lg:p-8 2xl:col-start-3 2xl:row-span-1">
+      <div className="on-tarmac sticky top-0 z-1 h-48 lg:static lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:h-auto 2xl:col-start-3 2xl:row-start-1 2xl:row-end-3">
         <PreflightPad answers={answers} name={drone?.name} used={next && next.used / next.rule.every} />
       </div>
 
-      <div className="gutter pt-6 pb-10 lg:pt-0 2xl:col-start-2 2xl:row-start-1 2xl:pt-4">
+      <div className="gutter pt-6 pb-10 lg:pt-0 2xl:col-start-2 2xl:row-start-2 2xl:pt-4">
         <h2 className="mb-1 text-2xl">Preflight card</h2>
         <p className="mb-6">Look at each one with your own eyes before you tap.</p>
         <CheckRows answers={answers} onAnswer={(id, answer) => setAnswers((a) => ({ ...a, [id]: answer }))} />

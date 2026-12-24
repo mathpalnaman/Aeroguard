@@ -22,7 +22,7 @@ const SAMPLES: Sample[] = [
       { title: "Check compass and GPS", kind: "date", every: 90, used: 38 },
     ],
     batteries: [
-      { name: "Kestrel A", base: 61, every: 200, used: 74 },
+      { name: "Kestrel A", base: 101, every: 200, used: 74 },
       { name: "Kestrel B", base: 88, every: 100, used: 93 },
     ],
     sites: [
@@ -41,8 +41,8 @@ const SAMPLES: Sample[] = [
       { title: "Flush spray lines", kind: "date", every: 30, used: 11 },
     ],
     batteries: [
-      { name: "Heron A", base: 40, every: 150, used: 52 },
-      { name: "Heron B", base: 143, every: 150, used: 150 },
+      { name: "Heron A", base: 70, every: 150, used: 52 },
+      { name: "Heron B", base: 193, every: 150, used: 150 },
     ],
     sites: [
       ["Rao farm, lower field", "Wheat, second pass"],
@@ -55,17 +55,17 @@ const SAMPLES: Sample[] = [
     serial: "SAMPLE-0090",
     base: 1310,
     rules: [{ title: "Yearly check", kind: "date", every: 365, used: 369 }],
-    batteries: [{ name: "Magpie A", base: 22, every: 200, used: 31 }],
+    batteries: [{ name: "Magpie A", base: 52, every: 200, used: 31 }],
     sites: [["Old harbour", "Sunrise shot, two takes"]],
   },
   {
     name: "Wren",
     model: "Roof and solar inspection, 0.9 kg",
     serial: "SAMPLE-0322",
-    base: 700,
+    base: 1900,
     reason: "Camera shakes. New damper is ordered",
     rules: [{ title: "Change propellers", kind: "hours", every: 1500, used: 905 }],
-    batteries: [{ name: "Wren A", base: 35, every: 200, used: 49 }],
+    batteries: [{ name: "Wren A", base: 65, every: 200, used: 49 }],
     sites: [
       ["School roof, block C", "Two cracked tiles by the gutter"],
       ["Solar yard, rows 1 to 12", ""],
@@ -99,7 +99,7 @@ export async function createDemo(timeZone: string) {
       const [site, notes] = drone.sites[i % drone.sites.length];
       return {
         teamId,
-        pilotId: pilots[(i * 2) % 3].id,
+        pilotId: pilots[[0, 1, 0, 2, 1, 0, 0][i % 7]].id,
         droneId: drone.id,
         batteryId: drone.batteries[(i >> 1) % drone.batteries.length].id,
         checks: CHECKS.map((c) => c.label),

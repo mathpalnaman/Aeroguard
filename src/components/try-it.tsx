@@ -30,9 +30,9 @@ export function TryIt() {
       />
       <div className="grid w-full max-w-2xl gap-x-8 gap-y-4 sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
-          <p className="font-head text-2xl font-bold">Kestrel, a sample drone</p>
+          <p className="font-head text-2xl font-bold">Kestrel</p>
           <p className="mt-1 text-lg">
-            Flown {formatMinutes(usage)}. New propellers: <strong>{text}</strong>.
+            A sample drone. Flown {formatMinutes(usage)}. New propellers: <strong>{text}</strong>.
           </p>
         </div>
         <div aria-live="polite">

@@ -219,6 +219,7 @@ test("each demo is its own team with every status in it", async () => {
     Wren: "grounded",
     "Wren A": "ready",
   });
+  expect(gear.flatMap((g) => g.rules).every((r) => r.lastUsage >= 0)).toBe(true);
   expect(await accounts.findInvite((await accounts.getTeam(user.teamId)).inviteCode)).toBeUndefined();
 });
 

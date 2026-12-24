@@ -123,8 +123,8 @@ export default async function GearDetail({ params }: PageProps<"/gear/[id]">) {
                     </div>
                     <UsageBar used={check.used} every={rule.every} state={check.state} />
                     <p className="mt-2">
-                      <strong className="first-letter:uppercase">{check.text}</strong>. Every {formatEvery(rule.kind, rule.every)}, last done{" "}
-                      {rule.kind === "date" ? showDate(rule.lastOn) : `at ${formatUsage(item.type, rule.lastUsage)}`}.
+                      <strong className="inline-block first-letter:uppercase">{check.text}</strong>. Every {formatEvery(rule.kind, rule.every)}, last done{" "}
+                      {rule.kind === "date" ? showDate(rule.lastOn) : `at ${formatUsage(item.type, Math.max(0, rule.lastUsage))}`}.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-5">
@@ -182,7 +182,7 @@ export default async function GearDetail({ params }: PageProps<"/gear/[id]">) {
 
       <section className="2xl:col-span-2">
         <h2 className="mb-3 text-2xl">Last flights</h2>
-        {flights.length ? <LogbookTable rows={flights} linked /> : <p className="border-t-3 border-ink py-4">It has not flown yet.</p>}
+        {flights.length ? <LogbookTable rows={flights} linked hideDrone={isDrone} /> : <p className="border-t-3 border-ink py-4">It has not flown yet.</p>}
       </section>
 
       <section className="grid items-start gap-3 md:grid-cols-2 2xl:col-span-2">

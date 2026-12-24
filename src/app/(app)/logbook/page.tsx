@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Blank } from "@/components/blank";
 import { LogbookTable } from "@/components/logbook-table";
 import { Timeline, timelineStart } from "@/components/timeline";
 import { requireUser } from "@/lib/session";
@@ -22,26 +23,53 @@ export default async function Logbook({ searchParams }: PageProps<"/logbook">) {
   ]);
   const pageMinutes = rows.reduce((n, r) => n + (r.minutes ?? 0), 0);
 
+  if (!rows.length) {
+    return page === 1 ? (
+      <Blank title="No flights yet" text="Every flight you log lands here, and the hours add themselves up.">
+        <Link href="/fly" className="btn min-h-16 px-8 text-lg">
+          Start a flight
+        </Link>
+      </Blank>
+    ) : (
+      <Blank title="This page is empty" text="There are fewer flights than that in your logbook." state="grounded">
+        <Link href="/logbook" className="btn min-h-16 px-8 text-lg">
+          Back to the newest flights
+        </Link>
+      </Blank>
+    );
+  }
+
   return (
     <>
       <div className="gutter flex flex-wrap items-center justify-between gap-4 pt-7 pb-6 md:pt-10">
         <h1 className="text-3xl">Logbook</h1>
-        {rows.length > 0 && (
-          <a href="/logbook/export" download className="btn">
-            Download as CSV
-          </a>
-        )}
+        <a href="/logbook/export" download className="btn">
+          Download as CSV
+        </a>
       </div>
-      {rows.length ? (
-        <>
           {page === 1 && (
             <section className="gutter bg-sky py-8 md:py-10">
               <h2 className="mb-5 text-2xl">The last 30 days</h2>
               <Timeline drones={gear.filter((g) => g.type === "drone")} days={days} today={user.today} />
             </section>
           )}
-          <div className="gutter grid gap-x-14 gap-y-12 py-8 md:py-10 xl:grid-cols-[1fr_22rem] 2xl:grid-cols-[1fr_28rem]">
-            <div>
+          <div className="gutter py-8 md:py-10">
+            {page === 1 && (
+              <section className="mb-10">
+                <h2 className="mb-3 text-2xl">Time by pilot</h2>
+                <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-x-10 border-t-3 border-ink">
+                  {pilots.map((pilot) => (
+                    <li key={pilot.pilotId} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+                      <span className="wrap-anywhere">
+                        <strong className="block">{pilot.name}</strong>
+                        {pilot.flights} {pilot.flights === 1 ? "flight" : "flights"}
+                      </span>
+                      <span className="shrink-0 font-head text-2xl font-bold">{formatMinutes(pilot.minutes)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
               <LogbookTable
                 rows={rows}
                 linked
@@ -60,31 +88,7 @@ export default async function Logbook({ searchParams }: PageProps<"/logbook">) {
                   {page < pages ? <Link href={`/logbook?page=${page + 1}`} className="btn-plain">Earlier</Link> : <span />}
                 </nav>
               )}
-            </div>
-            <section>
-              <h2 className="mb-3 text-2xl">Time by pilot</h2>
-              <ul className="border-t-3 border-ink">
-                {pilots.map((pilot) => (
-                  <li key={pilot.pilotId} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
-                    <span className="wrap-anywhere">
-                      <strong className="block">{pilot.name}</strong>
-                      {pilot.flights} {pilot.flights === 1 ? "flight" : "flights"}
-                    </span>
-                    <span className="shrink-0 font-head text-xl font-bold">{formatMinutes(pilot.minutes)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
           </div>
-        </>
-      ) : (
-        <div className="on-tarmac gutter flex flex-1 flex-col items-start justify-center gap-6 py-10">
-          <p className="font-head text-2xl font-bold">{page === 1 ? "No flights yet" : "This page is empty"}</p>
-          <Link href={page === 1 ? "/fly" : "/logbook"} className="btn">
-            {page === 1 ? "Start a flight" : "Back to the newest flights"}
-          </Link>
-        </div>
-      )}
     </>
   );
 }

@@ -15,6 +15,7 @@ const ROWS: Row[] = [
   { id: "3", flownOn: "2026-06-11", site: "Rao farm, lower field", drone: "Heron", battery: "Heron A", pilot: "Tomas", minutes: 14, notes: "Wheat, second pass" },
   { id: "4", flownOn: "2026-06-09", site: "School roof, block C", drone: "Wren", battery: "Wren A", pilot: "Asha", minutes: 11, notes: "Two cracked tiles by the gutter" },
 ];
+const PAGE = ROWS.reduce((n, row) => n + (row.minutes ?? 0), 0);
 // Days before TODAY and minutes flown, made up for this page.
 const FLOWN: Record<string, [number, number][]> = {
   Kestrel: [[0, 41], [2, 18], [6, 22], [9, 44], [10, 19], [14, 25], [16, 38], [20, 17], [23, 40], [27, 21]],
@@ -37,7 +38,7 @@ export default function Landing() {
                 Log in
               </Link>
             </header>
-            <Windsock className="pointer-events-none absolute right-0 bottom-0 hidden w-[30%] text-tarmac 2xl:block" />
+            <Windsock className="pointer-events-none absolute right-4 bottom-0 hidden h-[19dvh] text-tarmac lg:block" />
             <div className="relative my-auto pt-8 lg:pt-6">
               <h1 className="text-4xl">Know which drone can fly</h1>
               <p className="mt-5 max-w-[42ch] text-lg">
@@ -63,7 +64,14 @@ export default function Landing() {
               Each flight adds its minutes to the drone and one cycle to the battery. Fix a mistake and every total follows. Download it all as a CSV whenever you like.
             </p>
           </div>
-          <LogbookTable rows={ROWS} />
+          <LogbookTable
+            rows={ROWS}
+            totals={[
+              ["This page", PAGE],
+              ["Earlier pages", 4214],
+              ["Total to date", PAGE + 4214],
+            ]}
+          />
           <p className="mt-4 text-soft">Made-up flights, shown in the same table and chart the app uses.</p>
         </section>
 
@@ -75,7 +83,7 @@ export default function Landing() {
         <PreflightDemo />
 
         <section className="gutter bg-sock py-14 md:py-24">
-          <h2 className="text-4xl">Look around first</h2>
+          <h2 className="text-4xl">Look around a sample team</h2>
           <div className="mt-7 grid items-end gap-x-14 gap-y-7 lg:grid-cols-[1fr_auto]">
             <p className="max-w-[60ch] text-lg">The sample team has four drones, six batteries and two months of made-up flights. No email needed, and nobody else sees your copy.</p>
             <DemoButton className="btn min-h-16 w-full bg-ink px-10 text-lg text-white hover:bg-tarmac" />

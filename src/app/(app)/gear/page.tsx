@@ -10,13 +10,14 @@ export const metadata: Metadata = { title: "Drones and batteries" };
 const cell = "py-4 pr-4 align-top last:pr-0 lg:pr-8";
 
 function GearTable({ gear, today }: { gear: Gear[]; today: string }) {
+  const show = { model: gear.some((g) => g.model), serial: gear.some((g) => g.serial) };
   return (
     <table className="w-full text-left">
       <thead>
         <tr className="border-b-3 border-ink">
           <th scope="col" className={cell}>Name</th>
-          <th scope="col" className={`${cell} hidden xl:table-cell`}>Model</th>
-          <th scope="col" className={`${cell} hidden 2xl:table-cell`}>Serial number</th>
+          {show.model && <th scope="col" className={`${cell} hidden xl:table-cell`}>Model</th>}
+          {show.serial && <th scope="col" className={`${cell} hidden 2xl:table-cell`}>Serial number</th>}
           <th scope="col" className={`${cell} hidden sm:table-cell`}>In total</th>
           <th scope="col" className={`${cell} hidden w-[34%] md:table-cell`}>Next service</th>
           <th scope="col" className={cell}>Status</th>
@@ -35,8 +36,8 @@ function GearTable({ gear, today }: { gear: Gear[]; today: string }) {
                 <span className="mt-1.5 block sm:hidden">{formatUsage(item.type, item.usage)}</span>
                 {line && <span className="block text-sm wrap-anywhere text-soft md:hidden">{line}</span>}
               </td>
-              <td className={`${cell} hidden wrap-anywhere xl:table-cell`}>{item.model}</td>
-              <td className={`${cell} hidden wrap-anywhere 2xl:table-cell`}>{item.serial}</td>
+              {show.model && <td className={`${cell} hidden wrap-anywhere xl:table-cell`}>{item.model}</td>}
+              {show.serial && <td className={`${cell} hidden wrap-anywhere 2xl:table-cell`}>{item.serial}</td>}
               <td className={`${cell} hidden whitespace-nowrap sm:table-cell`}>{formatUsage(item.type, item.usage)}</td>
               <td className={`${cell} hidden md:table-cell`}>
                 {next ? (

@@ -1,4 +1,4 @@
-// Drives the built app on port 3100. See CONTINUE.md for how to run it.
+// Drives the built app on port 3100. See README.md for how to run it.
 import { chromium } from "playwright-core"; import assert from "node:assert/strict";
 const B=process.env.BASE??"http://localhost:3100",T=Date.now().toString(36);
 const b=await chromium.launch({channel:"msedge"});const ok=m=>console.log("ok  ",m);

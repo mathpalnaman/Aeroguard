@@ -26,6 +26,16 @@ Press **Try it with sample data** to get your own sample team.
 | `npm run db:generate` | Write a new migration after changing `src/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
 
+Browser checks need Microsoft Edge and the built app running on port 3100:
+
+```bash
+npm install --no-save playwright-core axe-core
+node scripts/browser/e2e.mjs      # every main flow, ends with ALL OK
+node scripts/browser/shots.mjs    # accessibility, sideways scroll, screenshots into .shots/
+```
+
+Sign-ups are limited to 10 an hour per address and `e2e.mjs` makes four, so stop the app and delete `.data` between repeated runs.
+
 ## Deploy
 
 Set `DATABASE_URL` to any Postgres (Neon works well with Vercel). On Vercel the `vercel-build` script applies migrations and then builds. Give preview deployments their own database, or they will migrate the live one. Without `DATABASE_URL` a deployed app stops with a clear error.

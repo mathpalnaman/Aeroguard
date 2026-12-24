@@ -18,7 +18,7 @@ export const showDate = (date: string) => `${dayMonth.format(new Date(date))} ${
 const wide = "hidden md:table-cell";
 const cell = "py-3.5 pr-4 align-top last:pr-0 lg:pr-8";
 
-export function LogbookTable({ rows, linked, totals }: { rows: Row[]; linked?: boolean; totals?: [string, number][] }) {
+export function LogbookTable({ rows, linked, hideDrone, totals }: { rows: Row[]; linked?: boolean; hideDrone?: boolean; totals?: [string, number][] }) {
   return (
     <table className="w-full text-left">
       <thead>
@@ -26,7 +26,7 @@ export function LogbookTable({ rows, linked, totals }: { rows: Row[]; linked?: b
           <th scope="col" className={cell}>Date</th>
           <th scope="col" className={`${cell} w-full md:w-auto`}>Place</th>
           <th scope="col" className={`${cell} hidden 2xl:table-cell`}>Notes</th>
-          <th scope="col" className={`${cell} ${wide}`}>Drone</th>
+          {!hideDrone && <th scope="col" className={`${cell} ${wide}`}>Drone</th>}
           <th scope="col" className={`${cell} ${wide}`}>Battery</th>
           <th scope="col" className={`${cell} ${wide}`}>Pilot</th>
           <th scope="col" className={`${cell} text-right`}>Minutes</th>
@@ -52,10 +52,10 @@ export function LogbookTable({ rows, linked, totals }: { rows: Row[]; linked?: b
               {row.notes && <span className="mt-0.5 block text-sm text-soft 2xl:hidden">{row.notes}</span>}
             </td>
             <td className={`${cell} hidden wrap-anywhere text-soft 2xl:table-cell`}>{row.notes}</td>
-            <td className={`${cell} ${wide} wrap-anywhere`}>{row.drone}</td>
+            {!hideDrone && <td className={`${cell} ${wide} wrap-anywhere`}>{row.drone}</td>}
             <td className={`${cell} ${wide} wrap-anywhere`}>{row.battery}</td>
             <td className={`${cell} ${wide} wrap-anywhere`}>{row.pilot}</td>
-            <td className={`${cell} text-right font-head text-xl font-bold`}>{row.minutes}</td>
+            <td className={`${cell} text-right font-head text-xl leading-6 font-bold`}>{row.minutes}</td>
           </tr>
         ))}
       </tbody>
@@ -63,7 +63,7 @@ export function LogbookTable({ rows, linked, totals }: { rows: Row[]; linked?: b
         <tfoot className="border-t-3 border-ink">
           {totals.map(([label, minutes], i) => (
             <tr key={label} className={i === totals.length - 1 ? "border-t-3 border-ink" : ""}>
-              <td colSpan={7} className={i === totals.length - 1 ? "py-3" : "py-2"}>
+              <td colSpan={hideDrone ? 6 : 7} className={i === totals.length - 1 ? "py-3" : "py-2"}>
                 <span className="flex items-baseline justify-between gap-4 font-bold">
                   {label}
                   <span className={`font-head ${i === totals.length - 1 ? "text-2xl" : "text-xl"}`}>{formatMinutes(minutes)}</span>

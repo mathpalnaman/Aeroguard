@@ -13,12 +13,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <p className="ml-auto truncate font-bold">{user.teamName}</p>
       </header>
       {user.isDemo && (
-        <p className="gutter bg-soon py-2.5">
+        <aside aria-label="Sample data" className="gutter bg-soon py-2.5">
           This is all sample data, deleted after a day.{" "}
           <Link href="/signup" className="font-bold underline decoration-2 underline-offset-4">
             Start your own logbook
           </Link>
-        </p>
+        </aside>
       )}
       <main className="flex flex-1 flex-col">{children}</main>
     </div>

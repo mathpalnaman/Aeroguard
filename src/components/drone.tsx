@@ -165,6 +165,19 @@ export function Pad({
   );
 }
 
+/** Clouds slide past below the drone while it is out. */
+export function Clouds() {
+  return [
+    ["8%", "12%", "16rem", "0s"],
+    ["62%", "48%", "22rem", "-5s"],
+    ["24%", "74%", "12rem", "-10s"],
+  ].map(([left, top, width, animationDelay]) => (
+    <svg key={left} viewBox="0 0 200 90" className="cloud pointer-events-none absolute" style={{ left, top, width, animationDelay }} aria-hidden>
+      <path d="M30 86a28 28 0 0 1 0-56 44 44 0 0 1 80-12 36 36 0 0 1 56 22 24 24 0 0 1 4 46Z" fill="#fff" opacity=".55" />
+    </svg>
+  ));
+}
+
 /** Streams out when the weather is fine. Hangs down before it is checked or when it is bad. */
 export function Windsock({ state = "ok", className }: { state?: PartState; className?: string }) {
   const bands = [
